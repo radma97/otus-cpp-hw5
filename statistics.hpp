@@ -58,18 +58,16 @@ private:
 
 class Mean : public IStatistics {
 public:
-	Mean() : m_mean{0.}, m_count{0} {
+	Mean() : m_sum{0.}, m_count{0} {
 	}
 
 	void update(double next) override {
-        double sum = m_mean * m_count;
-        sum += next;
+        m_sum += next;
         ++m_count;
-		m_mean = sum / m_count;
 	}
 
 	double eval() const override {
-		return m_mean;
+		return m_sum / m_count;
 	}
 
 	const char * name() const override {
@@ -77,29 +75,28 @@ public:
 	}
 
 private:
-	double m_mean;
+	double m_sum;
     int    m_count;
 };
 
 class Std : public IStatistics {
 public:
-	Std() : m_data{}, m_mean{}, m_std{0.} {
+	Std() : m_data{}, m_mean{} {
 	}
 
 	void update(double next) override {
         m_mean.update(next);
 		m_data.push_back(next);
+	}
+
+	double eval() const override {
 		double sum = 0;
 		double mean = m_mean.eval();
 		for (double number : m_data ) {
             double dev = number - mean;
 			sum += dev * dev;
 		}
-		m_std = sqrt(sum / m_data.size());
-	}
-
-	double eval() const override {
-		return m_std;
+		return sqrt(sum / m_data.size());
 	}
 
 	const char * name() const override {
@@ -109,5 +106,4 @@ public:
 private:
 	std::vector<double> m_data;
     Mean                m_mean;
-    double              m_std;
 };
