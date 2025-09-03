@@ -67,7 +67,7 @@ public:
 	}
 
 	double eval() const override {
-		return m_sum / m_count;
+		return (m_count != 0) ? (m_sum / m_count) : 0.;
 	}
 
 	const char * name() const override {
@@ -96,7 +96,8 @@ public:
             double dev = number - mean;
 			sum += dev * dev;
 		}
-		return sqrt(sum / m_data.size());
+		int count = static_cast<int>(m_data.size());
+		return (count != 0) ? sqrt(sum / count) : 0.;
 	}
 
 	const char * name() const override {
